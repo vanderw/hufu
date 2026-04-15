@@ -2,6 +2,7 @@
 
 namespace app\controller\api;
 
+use support\Log;
 use support\Request;
 use support\Response;
 
@@ -28,10 +29,13 @@ class LoginController
             $authMethod = new \app\service\Auth\EmailPasswordLoginMethod(null);
             $user = $authMethod->register($payload);
             
+            Log::info("New user registered: {$user->email} (ID: {$user->id}) for App ID: " . ($payload['app_id'] ?? 'N/A'));
+
             return $this->jsonResponse(0, 'Registration successful', [
                 'user' => $user->toArray()
             ]);
         } catch (\Exception $e) {
+            Log::error("Registration failed: " . $e->getMessage(), ['payload' => $request->post()]);
             return $this->jsonResponse(1, $e->getMessage());
         }
     }
@@ -47,11 +51,14 @@ class LoginController
             
             $token = \app\support\JwtToken::generateToken($user, (int)$appId);
             
+            Log::info("User login successful: {$user->email} (ID: {$user->id}) for App ID: {$appId}");
+
             return $this->jsonResponse(0, 'Login successful', [
                 'token' => $token,
                 'user' => $user->toArray()
             ]);
         } catch (\Exception $e) {
+            Log::error("Login failed: " . $e->getMessage(), ['email' => $request->post('email'), 'app_id' => $request->post('app_id')]);
             return $this->jsonResponse(1, $e->getMessage());
         }
     }
@@ -88,6 +95,7 @@ class LoginController
             ->first();
 
         if (!$app) {
+            Log::warning("Token verification failed: Invalid App ID or Secret. App ID: {$appId}");
             return $this->jsonResponse(1, 'Invalid Application Context or Cryptographic Secret.');
         }
 
@@ -97,14 +105,18 @@ class LoginController
 
             // Establish Cross-Tenant verification bounding limits explicitly 
             if ((int)($payload->app_id) !== (int)$appId) {
+                Log::warning("Token verification failed: App ID mismatch. Token App ID: {$payload->app_id}, Requested App ID: {$appId}");
                 return $this->jsonResponse(1, 'Access Token functionally conflicts with this SaaS Application boundary.');
             }
 
             // Surface explicit verified Native Model details
             $user = \app\model\User::find($payload->user_id);
             if (!$user || $user->status === 0) {
+                Log::warning("Token verification failed: User not found or disabled. User ID: {$payload->user_id}");
                 return $this->jsonResponse(1, 'User bound explicitly to this token representation is structurally unbound or disabled.');
             }
+
+            Log::info("Token verified successfully for User ID: {$user->id}, App ID: {$appId}");
 
             return $this->jsonResponse(0, 'Token successfully verified & active', [
                 'user' => $user->toArray(),
@@ -113,6 +125,7 @@ class LoginController
             ]);
 
         } catch (\Exception $e) {
+            Log::error("Token verification failed: " . $e->getMessage());
             return $this->jsonResponse(1, 'Token cryptographic parsing failed natively: ' . $e->getMessage());
         }
     }

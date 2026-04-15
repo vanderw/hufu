@@ -1,6 +1,7 @@
 <?php
 namespace app\controller\admin;
 
+use support\Log;
 use support\Request;
 use support\Response;
 use app\model\Organization;
@@ -15,16 +16,31 @@ class OrganizationController
 
     public function store(Request $request): Response
     {
+        $id = $request->post('id');
         $name = $request->post('name');
         if (empty($name)) {
-            return redirect('/admin/organizations'); // Naive scaffold error handling
+            return redirect('/admin/organizations');
         }
 
-        Organization::create([
-            'name' => $name,
-            'description' => $request->post('description', ''),
-            'status' => 1
-        ]);
+        if ($id) {
+            $org = Organization::find($id);
+            if ($org) {
+                $org->update([
+                    'name' => $name,
+                    'description' => $request->post('description', ''),
+                ]);
+                Log::info("Organization updated: {$name} (ID: {$org->id})");
+            } else {
+                Log::warning("Organization update failed: ID {$id} not found.");
+            }
+        } else {
+            $org = Organization::create([
+                'name' => $name,
+                'description' => $request->post('description', ''),
+                'status' => 1
+            ]);
+            Log::info("New organization created: {$name} (ID: {$org->id})");
+        }
 
         return redirect('/admin/organizations');
     }
@@ -34,6 +50,7 @@ class OrganizationController
         $id = $request->post('id');
         if ($id) {
             Organization::destroy($id);
+            Log::info("Organization deleted: ID {$id}");
         }
         return redirect('/admin/organizations');
     }
