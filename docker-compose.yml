@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  webman:
+    build: .
+    container_name: hufu-app
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - .:/app
+    command: ["php", "start.php", "start"]
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=hufu
+      - DB_USERNAME=hufu_user
+      - DB_PASSWORD=hufu_pass
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: hufu-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: hufu
+      POSTGRES_USER: hufu_user
+      POSTGRES_PASSWORD: hufu_pass
+    volumes:
+      - hufu-pg-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: hufu-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - hufu-redis-data:/data
+
+volumes:
+  hufu-pg-data:
+  hufu-redis-data:
