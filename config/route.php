@@ -41,10 +41,22 @@ Route::group('/api/login', function () {
 
 use app\controller\admin\OrganizationController;
 use app\controller\admin\AppController;
+use app\controller\admin\AdminUserController;
+use app\middleware\AdminAuth;
 
 Route::group('/admin', function () {
+    // Authentication (Unprotected by middleware logic handled inside process)
+    Route::get('/login', [AdminUserController::class, 'login']);
+    Route::post('/login', [AdminUserController::class, 'doLogin']);
+
     Route::get('/dashboard', [DashboardController::class, 'index']);
     
+    // Admin User Profile
+    Route::get('/profile', [AdminUserController::class, 'profile']);
+    Route::post('/profile/update', [AdminUserController::class, 'updateProfile']);
+    Route::post('/profile/password', [AdminUserController::class, 'updatePassword']);
+    Route::post('/logout', [AdminUserController::class, 'logout']);
+
     Route::get('/organizations', [OrganizationController::class, 'index']);
     Route::post('/organizations/store', [OrganizationController::class, 'store']);
     Route::post('/organizations/delete', [OrganizationController::class, 'delete']);
@@ -60,4 +72,4 @@ Route::group('/admin', function () {
 
     Route::get('/settings', [\app\controller\admin\SettingController::class, 'index']);
     Route::post('/settings/update', [\app\controller\admin\SettingController::class, 'update']);
-});
+})->middleware([AdminAuth::class]);

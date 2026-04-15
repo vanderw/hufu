@@ -47,8 +47,36 @@
                 <div class="flex items-center text-xl font-semibold text-gray-800">
                     @yield('header', 'Overview')
                 </div>
-                <div class="flex items-center">
-                    <span class="px-3 py-1 font-medium text-sm text-gray-600 bg-gray-100 rounded-full">System Admin</span>
+                <div class="flex items-center space-x-4">
+                    <div x-data="{ open: false }" class="relative">
+                        <button @click="open = !open" class="flex items-center space-x-2 focus:outline-none">
+                            <span class="px-3 py-1 font-medium text-sm text-gray-600 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                                {{ request()->session()->get('admin_username', 'System Admin') }}
+                                <svg class="inline-block w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </span>
+                        </button>
+                        
+                        <div x-show="open" 
+                             @click.away="open = false"
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 scale-95"
+                             class="absolute right-0 w-48 mt-2 origin-top-right bg-white border border-gray-200 divide-y divide-gray-100 rounded-md shadow-lg outline-none z-50"
+                             x-cloak>
+                            <div class="py-1">
+                                <a href="/admin/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">My Information</a>
+                                <a href="/admin/profile#password" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Update Password</a>
+                            </div>
+                            <div class="py-1">
+                                <form action="/admin/logout" method="POST">
+                                    <button type="submit" class="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </header>
             
