@@ -18,9 +18,9 @@ return [
             [
                 'class' => Monolog\Handler\RotatingFileHandler::class,
                 'constructor' => [
-                    runtime_path() . '/logs/webman.log',
+                    env('LOG_FILE', runtime_path() . '/logs/webman.log'),
                     7, //$maxFiles
-                    Monolog\Logger::DEBUG,
+                    env('LOG_LEVEL', Monolog\Logger::DEBUG),
                 ],
                 'formatter' => [
                     'class' => Monolog\Formatter\LineFormatter::class,

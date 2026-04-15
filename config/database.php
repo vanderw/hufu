@@ -1,14 +1,14 @@
 <?php
 return  [
-    'default' => getenv('DB_CONNECTION') ?: 'pgsql',
+    'default' => env('DB_CONNECTION', 'pgsql'),
     'connections' => [
         'pgsql' => [
             'driver'      => 'pgsql',
-            'host'        => getenv('DB_HOST') ?: '127.0.0.1',
-            'port'        => getenv('DB_PORT') ?: '5432',
-            'database'    => getenv('DB_DATABASE') ?: 'hufu',
-            'username'    => getenv('DB_USERNAME') ?: 'hufu_user',
-            'password'    => getenv('DB_PASSWORD') ?: 'hufu_pass',
+            'host'        => env('DB_HOST', '127.0.0.1'),
+            'port'        => env('DB_PORT', '5432'),
+            'database'    => env('DB_DATABASE', 'hufu'),
+            'username'    => env('DB_USERNAME', 'hufu_user'),
+            'password'    => env('DB_PASSWORD', 'hufu_pass'),
             'charset'     => 'utf8',
             'prefix'      => '',
             'schema'      => 'public',

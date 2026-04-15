@@ -13,5 +13,6 @@
  */
 
 return [
+    support\bootstrap\Dotenv::class,
     support\bootstrap\Session::class,
 ];
